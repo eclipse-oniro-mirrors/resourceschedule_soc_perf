@@ -26,6 +26,7 @@ group("fuzztest") {
     "setthermallevel_fuzzer:fuzztest",
     "socperf_fuzzer:fuzztest",
     "thermallimitboost_fuzzer:fuzztest",
+    "socperfclient_fuzzer:fuzztest",
     "soc_fuzzer:fuzztest",
     "socperf_core_fuzzer:fuzztest",
     "socperf_server_fuzzer:fuzztest",
