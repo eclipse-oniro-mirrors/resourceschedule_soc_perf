@@ -28,7 +28,18 @@ namespace {
     constexpr int32_t DEFAULT_CMD_ID = 0;
     constexpr int64_t DEFAULT_END_TIME = 0;
     constexpr int32_t BOUNDARY_ONE = 1;
-    constexpr int32_t TEST_CASE_COUNT = 5;
+    constexpr int32_t BOUNDARY_NEGATIVE_ONE = -1;
+    constexpr int32_t FUZZ_SUCCESS = 0;
+    constexpr size_t DATA_INDEX_ZERO = 0;
+
+    enum TestCaseIndex {
+        TEST_BASIC_OPERATIONS = 0,
+        TEST_BOUNDARY_RES_IDS,
+        TEST_BOUNDARY_VALUES,
+        TEST_ACTION_TYPES,
+        TEST_STATE_TRANSITIONS,
+        TEST_CASE_COUNT
+    };
 }
 
     std::shared_ptr<ResAction> CreateResAction(int64_t value, int32_t type)
@@ -42,7 +53,7 @@ namespace {
         int32_t boundaryIds[] = {
             MIN_RESOURCE_ID, MAX_RESOURCE_ID,
             MIN_RESOURCE_ID - BOUNDARY_ONE, MAX_RESOURCE_ID + BOUNDARY_ONE,
-            DEFAULT_CMD_ID, BOUNDARY_ONE * (-1)
+            DEFAULT_CMD_ID, BOUNDARY_NEGATIVE_ONE
         };
         for (int32_t resId : boundaryIds) {
             auto item = std::make_shared<ResActionItem>(resId);
@@ -91,7 +102,7 @@ namespace {
     {
         wrap.InitResourceNodeInfo();
 
-        bool boostFlag = (data[0] % TWO) == 1;
+        bool boostFlag = (data[DATA_INDEX_ZERO] % TWO) == BOUNDARY_ONE;
         wrap.UpdatePowerLimitBoostFreq(boostFlag);
         wrap.UpdateThermalLimitBoostFreq(!boostFlag);
         wrap.SetWeakInteractionStatus(boostFlag);
@@ -104,7 +115,7 @@ namespace {
             item->resAction = CreateResAction(value, ACTION_TYPE_PERF);
             wrap.DoFreqActionPack(item);
 
-            int32_t eventId = static_cast<int32_t>(data[0]);
+            int32_t eventId = static_cast<int32_t>(data[DATA_INDEX_ZERO]);
             wrap.UpdateLimitStatus(eventId, item->resAction, resId);
             wrap.PostDelayTask(item);
         }
@@ -119,24 +130,25 @@ namespace {
         }
 
         SocPerfThreadWrap threadWrap;
-        uint8_t testCase = data[0] % TEST_CASE_COUNT;
+        uint8_t testCase = data[DATA_INDEX_ZERO] % TEST_CASE_COUNT;
 
         switch (testCase) {
-            case 0:
+            case TEST_BASIC_OPERATIONS:
                 TestBasicOperations(threadWrap, data, size);
                 break;
-            case 1:
+            case TEST_BOUNDARY_RES_IDS:
                 threadWrap.InitResourceNodeInfo();
                 TestBoundaryResIds(threadWrap);
                 break;
-            case 2:
+            case TEST_BOUNDARY_VALUES:
                 threadWrap.InitResourceNodeInfo();
                 TestBoundaryValues(threadWrap);
                 break;
-            case 3:
+            case TEST_ACTION_TYPES:
                 threadWrap.InitResourceNodeInfo();
                 TestActionTypes(threadWrap);
                 break;
+            case TEST_STATE_TRANSITIONS:
             default:
                 threadWrap.InitResourceNodeInfo();
                 TestStateTransitions(threadWrap);
@@ -152,6 +164,6 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 {
     OHOS::SOCPERF::MockProcess();
     OHOS::SOCPERF::RunFuzzTest(data, size);
-    return 0;
+    return OHOS::SOCPERF::FUZZ_SUCCESS;
 }
 
