@@ -72,7 +72,9 @@
         "//foundation/resourceschedule/soc_perf/test/fuzztest:fuzztest",
         "//foundation/resourceschedule/soc_perf/test/fuzztest/lxjRUC_fuzzer:fuzztest",
         "//foundation/resourceschedule/soc_perf/test/fuzztest/socperfthreadwrap_fuzzer:fuzztest",
-        "//foundation/resourceschedule/soc_perf/test/fuzztest/socperfconfig_fuzzer:fuzztest"
+        "//foundation/resourceschedule/soc_perf/test/fuzztest/socperfconfig_fuzzer:fuzztest",
+        "//foundation/resourceschedule/soc_perf/test/fuzztest/socperf_core_fuzzer:fuzztest",
+        "//foundation/resourceschedule/soc_perf/test/fuzztest/socperf_server_fuzzer:fuzztest"
       ]
     }
   }
