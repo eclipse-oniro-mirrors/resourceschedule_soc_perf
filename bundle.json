@@ -71,7 +71,8 @@
         "//foundation/resourceschedule/soc_perf:test_soc_perf_all",
         "//foundation/resourceschedule/soc_perf/test/fuzztest:fuzztest",
         "//foundation/resourceschedule/soc_perf/test/fuzztest/lxjRUC_fuzzer:fuzztest",
-        "//foundation/resourceschedule/soc_perf/test/fuzztest/socperfthreadwrap_fuzzer:fuzztest"
+        "//foundation/resourceschedule/soc_perf/test/fuzztest/socperfthreadwrap_fuzzer:fuzztest",
+        "//foundation/resourceschedule/soc_perf/test/fuzztest/socperfconfig_fuzzer:fuzztest"
       ]
     }
   }
