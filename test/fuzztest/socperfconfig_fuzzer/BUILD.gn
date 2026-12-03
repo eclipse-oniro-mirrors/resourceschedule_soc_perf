@@ -17,7 +17,7 @@ import("//build/test.gni")
 import("../../../soc_perf.gni")
 
 ##############################fuzztest##########################################
-ohos_fuzztest("SocPerfConfigFuzzTest") {
+ohos_fuzztest("SocPerfConfigCoverageFuzzTest") {
   module_out_path = "soc_perf/soc_perf"
   fuzz_config_file = "${socperf_test}/fuzztest/socperfconfig_fuzzer"
   include_dirs = [
@@ -58,7 +58,7 @@ group("fuzztest") {
   deps = []
   deps += [
     # deps file
-    ":SocPerfConfigFuzzTest",
+    ":SocPerfConfigCoverageFuzzTest",
   ]
 }
 ###############################################################################
