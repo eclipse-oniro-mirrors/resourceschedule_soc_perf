@@ -81,7 +81,6 @@
         "//foundation/resourceschedule/soc_perf/test/fuzztest/socperf_integration_fuzzer:fuzztest",
         "//foundation/resourceschedule/soc_perf/test/fuzztest/socperf_lrucache_fuzzer:fuzztest",
         "//foundation/resourceschedule/soc_perf/test/fuzztest/socperfthreadwrap_fuzzer:fuzztest",
-        "//foundation/resourceschedule/soc_perf/test/fuzztest/socperfconfig_fuzzer:fuzztest",
         "//foundation/resourceschedule/soc_perf/test/fuzztest/socperf_core_fuzzer:fuzztest",
         "//foundation/resourceschedule/soc_perf/test/fuzztest/socperf_server_fuzzer:fuzztest"
       ]

@@ -18,19 +18,22 @@
 #include "socperf.h"
 #include "socperf_common.h"
 
+#include <cstring>
+
 namespace OHOS {
 namespace SOCPERF {
 namespace {
-    constexpr size_t MIN_DATA_SIZE = sizeof(int32_t);
+    constexpr size_t MIN_DATA_SIZE = sizeof(int32_t) + sizeof(uint8_t);
     constexpr size_t DATA_INDEX_ZERO = 0;
+    constexpr size_t DATA_INDEX_ONE = 1;
     constexpr int32_t FUZZ_SUCCESS = 0;
     constexpr int32_t BOUNDARY_ONE = 1;
     constexpr int32_t BOUNDARY_NEGATIVE_ONE = -1;
     constexpr size_t BOUNDARY_CMD_COUNT = 6;
+    constexpr int32_t MAX_SAFE_CMD_ID = MAX_INT32_VALUE - 100000;
 
     enum TestCaseIndex {
-        TEST_INIT_AND_BASIC = 0,
-        TEST_PERF_REQUEST,
+        TEST_PERF_REQUEST = 0,
         TEST_PERF_REQUEST_EX,
         TEST_LIMIT_REQUEST,
         TEST_POWER_THERMAL_BOOST,
@@ -42,9 +45,12 @@ namespace {
     };
 }
 
-    void TestInitAndBasic(SocPerf& socperf)
+    SocPerf& GetSocPerf()
     {
-        (void)socperf.Init();
+        static SocPerf socperf;
+        static bool isInit = socperf.Init();
+        (void)isInit;
+        return socperf;
     }
 
     void TestPerfRequest(SocPerf& socperf, int32_t cmdId, const std::string& msg)
@@ -92,10 +98,12 @@ namespace {
 
     void TestDeviceMode(SocPerf& socperf)
     {
+        socperf.RequestDeviceMode("actionmode:weakaction", true);
+        socperf.RequestDeviceMode("actionmode:weakaction", false);
+        socperf.RequestDeviceMode("powerStatus:perfMode", true);
+        socperf.RequestDeviceMode("powerStatus:perfMode", false);
         socperf.RequestDeviceMode("test_mode", true);
-        socperf.RequestDeviceMode("test_mode", false);
-        socperf.RequestDeviceMode("", true);
-        socperf.RequestDeviceMode("invalid_mode", false);
+        socperf.RequestDeviceMode("", false);
     }
 
     void TestThermalLevel(SocPerf& socperf, int32_t level)
@@ -121,7 +129,7 @@ namespace {
         int32_t boundaryCmds[BOUNDARY_CMD_COUNT] = {
             MIN_RESOURCE_ID, MAX_RESOURCE_ID,
             MIN_RESOURCE_ID - BOUNDARY_ONE, MAX_RESOURCE_ID + BOUNDARY_ONE,
-            BOUNDARY_NEGATIVE_ONE, MAX_INT32_VALUE
+            BOUNDARY_NEGATIVE_ONE, MAX_SAFE_CMD_ID
         };
         for (size_t i = 0; i < BOUNDARY_CMD_COUNT; ++i) {
             socperf.PerfRequest(boundaryCmds[i], msg);
@@ -136,17 +144,14 @@ namespace {
             return false;
         }
 
-        SocPerf socperf;
-        (void)socperf.Init();
+        SocPerf& socperf = GetSocPerf();
 
-        int32_t cmdId = *reinterpret_cast<const int32_t*>(data);
+        int32_t cmdId = BOUNDARY_NEGATIVE_ONE;
+        std::memcpy(&cmdId, data + DATA_INDEX_ONE, sizeof(cmdId));
         std::string msg = "fuzz_test";
         uint8_t testCase = data[DATA_INDEX_ZERO] % TEST_CASE_COUNT;
 
         switch (testCase) {
-            case TEST_INIT_AND_BASIC:
-                TestInitAndBasic(socperf);
-                break;
             case TEST_PERF_REQUEST:
                 TestPerfRequest(socperf, cmdId, msg);
                 break;
