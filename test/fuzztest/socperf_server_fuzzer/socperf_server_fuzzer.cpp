@@ -18,13 +18,10 @@
 #include "socperf_common.h"
 #include "isoc_perf.h"
 
-#include <cstring>
-
 namespace OHOS {
 namespace SOCPERF {
 namespace {
     constexpr size_t MIN_DATA_SIZE = sizeof(int32_t) + 2 * sizeof(uint8_t);
-    constexpr size_t DATA_INDEX_ZERO = 0;
     constexpr size_t DATA_INDEX_ONE = 1;
     constexpr size_t DATA_INDEX_TWO = 2;
     constexpr int32_t FUZZ_SUCCESS = 0;
@@ -51,6 +48,15 @@ namespace {
         TEST_CASE_COUNT
     };
 }
+
+    static int32_t ReadInt32(const uint8_t* data)
+    {
+        uint32_t raw = static_cast<uint32_t>(data[0]) |
+            (static_cast<uint32_t>(data[1]) << 8) |
+            (static_cast<uint32_t>(data[2]) << 16) |
+            (static_cast<uint32_t>(data[3]) << 24);
+        return static_cast<int32_t>(raw);
+    }
 
     // 本 fuzzer 聚焦 SocPerfStub 的 IPC 分发与参数反序列化，
     // 业务逻辑覆盖由 socperf_core_fuzzer 负责。
@@ -208,18 +214,8 @@ namespace {
         }
     }
 
-    bool RunFuzzTest(const uint8_t* data, size_t size)
+    void DispatchIpcCase(SocperfStubTest& stub, uint8_t testCase, int32_t value, bool flag)
     {
-        if (data == nullptr || size < MIN_DATA_SIZE) {
-            return false;
-        }
-
-        SocperfStubTest stub;
-        int32_t value = BOUNDARY_NEGATIVE_ONE;
-        std::memcpy(&value, data + DATA_INDEX_TWO, sizeof(value));
-        bool flag = (data[DATA_INDEX_ONE] % TWO) == BOUNDARY_ONE;
-        uint8_t testCase = data[DATA_INDEX_ZERO] % TEST_CASE_COUNT;
-
         switch (testCase) {
             case TEST_PERF_REQUEST_IPC:
                 TestPerfRequestIpc(stub, value);
@@ -262,6 +258,19 @@ namespace {
                 TestBoundaryIpc(stub);
                 break;
         }
+    }
+
+    bool RunFuzzTest(const uint8_t* data, size_t size)
+    {
+        if (data == nullptr || size < MIN_DATA_SIZE) {
+            return false;
+        }
+
+        SocperfStubTest stub;
+        int32_t value = ReadInt32(data);
+        bool flag = (data[size - DATA_INDEX_TWO] % TWO) == BOUNDARY_ONE;
+        uint8_t testCase = data[size - DATA_INDEX_ONE] % TEST_CASE_COUNT;
+        DispatchIpcCase(stub, testCase, value, flag);
         return true;
     }
 } // namespace SOCPERF

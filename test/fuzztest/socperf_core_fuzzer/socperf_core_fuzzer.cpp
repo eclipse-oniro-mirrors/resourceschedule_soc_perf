@@ -18,13 +18,10 @@
 #include "socperf.h"
 #include "socperf_common.h"
 
-#include <cstring>
-
 namespace OHOS {
 namespace SOCPERF {
 namespace {
     constexpr size_t MIN_DATA_SIZE = sizeof(int32_t) + sizeof(uint8_t);
-    constexpr size_t DATA_INDEX_ZERO = 0;
     constexpr size_t DATA_INDEX_ONE = 1;
     constexpr int32_t FUZZ_SUCCESS = 0;
     constexpr int32_t BOUNDARY_ONE = 1;
@@ -44,6 +41,15 @@ namespace {
         TEST_CASE_COUNT
     };
 }
+
+    static int32_t ReadInt32(const uint8_t* data)
+    {
+        uint32_t raw = static_cast<uint32_t>(data[0]) |
+            (static_cast<uint32_t>(data[1]) << 8) |
+            (static_cast<uint32_t>(data[2]) << 16) |
+            (static_cast<uint32_t>(data[3]) << 24);
+        return static_cast<int32_t>(raw);
+    }
 
     SocPerf& GetSocPerf()
     {
@@ -146,10 +152,9 @@ namespace {
 
         SocPerf& socperf = GetSocPerf();
 
-        int32_t cmdId = BOUNDARY_NEGATIVE_ONE;
-        std::memcpy(&cmdId, data + DATA_INDEX_ONE, sizeof(cmdId));
+        int32_t cmdId = ReadInt32(data);
         std::string msg = "fuzz_test";
-        uint8_t testCase = data[DATA_INDEX_ZERO] % TEST_CASE_COUNT;
+        uint8_t testCase = data[size - DATA_INDEX_ONE] % TEST_CASE_COUNT;
 
         switch (testCase) {
             case TEST_PERF_REQUEST:
