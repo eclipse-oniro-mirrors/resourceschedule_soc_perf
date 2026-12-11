@@ -36,6 +36,8 @@ group("fuzztest") {
     "soc_fuzzer:fuzztest",
     "socperf_config_fuzzer:fuzztest",
     "socperf_integration_fuzzer:fuzztest",
-    "socperf_lrucache_fuzzer:fuzztest"
+    "socperf_lrucache_fuzzer:fuzztest",
+    "socperf_core_fuzzer:fuzztest",
+    "socperf_server_fuzzer:fuzztest"
   ]
 }
